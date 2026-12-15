@@ -111,7 +111,7 @@ export function useHabits() {
   const undoComplete = async (habit: Habit) => {
     if (!handlePermissionCheck(currentUser, 'habit', 'interact', tCommon)) return
     const timezone = settings.system.timezone
-    const today = t2d({ timestamp: getTodayInTimezone(timezone), timezone })
+    const today = DateTime.fromISO(getTodayInTimezone(timezone));
 
     // Get today's completions
     const todayCompletions = habit.completions.filter(completion =>
