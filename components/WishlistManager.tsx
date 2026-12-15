@@ -154,6 +154,7 @@ export default function WishlistManager() {
       </div>
       {isModalOpen &&
         <AddEditWishlistItemModal
+          key={editingItem?.id ?? 'add'}
           setIsOpen={setIsModalOpen}
           editingItem={editingItem}
           setEditingItem={setEditingItem}

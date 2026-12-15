@@ -9,7 +9,7 @@ import { WishlistItemType } from '@/lib/types'
 import { useAtom } from 'jotai'
 import { Brush } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import DrawingDisplay from './DrawingDisplay'
 import DrawingModal from './DrawingModal'
 import EmojiPickerButton from './EmojiPickerButton'
@@ -43,28 +43,6 @@ export default function AddEditWishlistItemModal({
   const [usersData] = useAtom(usersAtom)
   const [drawing, setDrawing] = useState<string>(editingItem?.drawing || '')
   const [isDrawingModalOpen, setIsDrawingModalOpen] = useState(false)
-
-  useEffect(() => {
-    const syncFormValues = () => {
-      if (editingItem) {
-        setName(editingItem.name)
-        setDescription(editingItem.description)
-        setCoinCost(editingItem.coinCost)
-        setTargetCompletions(editingItem.targetCompletions)
-        setLink(editingItem.link || '')
-        setDrawing(editingItem.drawing || '')
-      } else {
-        setName('')
-        setDescription('')
-        setCoinCost(1)
-        setTargetCompletions(undefined)
-        setLink('')
-        setDrawing('')
-      }
-      setErrors({})
-    }
-    syncFormValues()
-  }, [editingItem])
 
   const validate = () => {
     const newErrors: { [key: string]: string } = {}
