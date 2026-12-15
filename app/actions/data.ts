@@ -1,6 +1,7 @@
 'use server'
 
 import { ALLOWED_AVATAR_EXTENSIONS, ALLOWED_AVATAR_MIME_TYPES } from '@/lib/avatar';
+import { PermissionError } from '@/lib/exceptions';
 import { getCurrentUser, saltAndHashPassword, verifyPassword } from "@/lib/server-helpers";
 import {
   CoinsData,
@@ -25,7 +26,7 @@ import {
   WishlistItemType
 } from '@/lib/types';
 import { sanitizeUserData } from '@/lib/user-sanitizer';
-import { d2t, generateCryptoHash, getNow, prepareDataForHashing } from '@/lib/utils';
+import { d2t, generateCryptoHash, getNow, prepareDataForHashing, hasPermission } from '@/lib/utils';
 import { signInSchema } from '@/lib/zod';
 import { randomUUID } from "crypto";
 import fs from 'fs/promises';
@@ -41,15 +42,22 @@ async function verifyPermission(
   resource: ResourceType,
   action: ActionType
 ): Promise<void> {
-  // const user = await getCurrentUser()
+  const user = await getCurrentUser();
 
-  // if (!user) throw new PermissionError('User not authenticated')
-  // if (user.isAdmin) return // Admins bypass permission checks
+  if (!user) {
+    throw new PermissionError('User not authenticated');
+  }
 
-  // if (!checkPermission(user.permissions, resource, action)) {
-  //   throw new PermissionError(`User does not have ${action} permission for ${resource}`)
-  // }
-  return
+  // Admins bypass per-resource/action authorization.
+  if (user.isAdmin) {
+    return;
+  }
+
+  if (!hasPermission(user, resource, action)) {
+    throw new PermissionError(
+      `User does not have ${action} permission for ${resource}`
+    );
+  }
 }
 
 function getDefaultData<T>(type: DataType): T {
@@ -176,6 +184,9 @@ export async function loadWishlistItems(): Promise<WishlistItemType[]> {
 }
 
 export async function saveWishlistItems(data: WishlistData): Promise<void> {
+  // Enforce server-side authorization for wishlist writes.
+  await verifyPermission('wishlist', 'write');
+
   const user = await getCurrentUser()
 
   data.items = data.items.map(wishlist => ({
@@ -206,6 +217,9 @@ export async function loadHabitsData(): Promise<HabitsData> {
 }
 
 export async function saveHabitsData(data: HabitsData): Promise<void> {
+  // Enforce server-side authorization for habit writes.
+  await verifyPermission('habit', 'write');
+
   const user = await getCurrentUser()
   // Create clone of input data
   const newData = _.cloneDeep(data)
@@ -282,6 +296,9 @@ export async function addCoins({
 }): Promise<CoinsData> {
   const currentUser = await getCurrentUser()
   const data = await loadCoinsData()
+  // Enforce server-side authorization for coins writes.
+  await verifyPermission('coins', 'write');
+
   const newTransaction: CoinTransaction = {
     id: crypto.randomUUID(),
     amount,
@@ -336,6 +353,9 @@ export async function removeCoins({
 }): Promise<CoinsData> {
   const currentUser = await getCurrentUser()
   const data = await loadCoinsData()
+  // Enforce server-side authorization for coins writes.
+  await verifyPermission('coins', 'write');
+
   const newTransaction: CoinTransaction = {
     id: crypto.randomUUID(),
     amount: -amount,
