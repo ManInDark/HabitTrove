@@ -59,22 +59,23 @@ export default function HabitItem({ habit, onEdit, onDelete }: HabitItemProps) {
   const canInteract = hasPermission(currentUser, 'habit', 'interact')
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const highlightId = params.get('highlight')
-
-    if (highlightId === habit.id) {
-      setIsHighlighted(true)
-      // Scroll the element into view after a short delay to ensure rendering
-      setTimeout(() => {
-        const element = document.getElementById(`habit-${habit.id}`)
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-      }, 100)
-      // Remove highlight after animation
-      const timer = setTimeout(() => setIsHighlighted(false), 2000)
-      return () => clearTimeout(timer)
+    const applyHighlight = (highlightId: string | null) => {
+      if (highlightId === habit.id) {
+        setIsHighlighted(true)
+        // Scroll the element into view after a short delay to ensure rendering
+        setTimeout(() => {
+          const element = document.getElementById(`habit-${habit.id}`)
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+        }, 100)
+        // Remove highlight after animation
+        const timer = setTimeout(() => setIsHighlighted(false), 2000)
+        return () => clearTimeout(timer)
+      }
+      return () => {};
     }
+    applyHighlight(new URLSearchParams(window.location.search).get('highlight'))
   }, [habit.id])
 
   return (

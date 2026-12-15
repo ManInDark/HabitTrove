@@ -45,22 +45,25 @@ export default function AddEditWishlistItemModal({
   const [isDrawingModalOpen, setIsDrawingModalOpen] = useState(false)
 
   useEffect(() => {
-    if (editingItem) {
-      setName(editingItem.name)
-      setDescription(editingItem.description)
-      setCoinCost(editingItem.coinCost)
-      setTargetCompletions(editingItem.targetCompletions)
-      setLink(editingItem.link || '')
-      setDrawing(editingItem.drawing || '')
-    } else {
-      setName('')
-      setDescription('')
-      setCoinCost(1)
-      setTargetCompletions(undefined)
-      setLink('')
-      setDrawing('')
+    const syncFormValues = () => {
+      if (editingItem) {
+        setName(editingItem.name)
+        setDescription(editingItem.description)
+        setCoinCost(editingItem.coinCost)
+        setTargetCompletions(editingItem.targetCompletions)
+        setLink(editingItem.link || '')
+        setDrawing(editingItem.drawing || '')
+      } else {
+        setName('')
+        setDescription('')
+        setCoinCost(1)
+        setTargetCompletions(undefined)
+        setLink('')
+        setDrawing('')
+      }
+      setErrors({})
     }
-    setErrors({})
+    syncFormValues()
   }, [editingItem])
 
   const validate = () => {

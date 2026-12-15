@@ -81,7 +81,8 @@ export default function ClientWrapper({ children }: { children: ReactNode }) {
   // block client-side hydration until mounted (this is crucial to wait for all jotai atoms to load),
   // to prevent SSR hydration errors in the children components
   useEffect(() => {
-    setIsMounted(true);
+    const markMounted = () => setIsMounted(true);
+    markMounted();
   }, []);
 
   if (!isMounted) {

@@ -12,10 +12,10 @@ import {
 } from '@/lib/atoms';
 import { MAX_COIN_LIMIT } from '@/lib/constants';
 import { CoinsData } from '@/lib/types';
-import { calculateCoinsEarnedToday, calculateCoinsSpentToday, calculateTotalEarned, calculateTotalSpent, calculateTransactionsToday, handlePermissionCheck, roundToInteger } from '@/lib/utils';
+import { calculateCoinsEarnedToday, calculateCoinsSpentToday, calculateTotalEarned, calculateTotalSpent, handlePermissionCheck, roundToInteger } from '@/lib/utils';
 import { useAtom } from 'jotai';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 export function useCoins(options?: { selectedUser?: string }) {
   const t = useTranslations('useCoins');
@@ -37,43 +37,36 @@ export function useCoins(options?: { selectedUser?: string }) {
   }, [coinsData, targetUser?.id]);
 
   const timezone = settings.system.timezone;
-  const [coinsEarnedToday, setCoinsEarnedToday] = useState(0);
-  const [totalEarned, setTotalEarned] = useState(0);
-  const [coinsSpentToday, setCoinsSpentToday] = useState(0);
-  const [balance, setBalance] = useState(0);
 
-  useEffect(() => {
-    // Calculate other metrics
+  const metrics = (() => {
     if (targetUser?.id && targetUser.id === currentUser?.id) {
       // If the target user is the currently logged-in user, use the derived atom's value
-      setCoinsEarnedToday(atomCoinsEarnedToday);
-      setTotalEarned(atomTotalEarned);
-      setCoinsSpentToday(atomCoinsSpentToday);
-      setBalance(loggedInUserBalance);
-    } else if (targetUser?.id) {
-      // If an admin is viewing another user, calculate their metrics manually
-      const earnedToday = calculateCoinsEarnedToday(transactions, timezone);
-      setCoinsEarnedToday(roundToInteger(earnedToday));
-
-      const totalEarnedVal = calculateTotalEarned(transactions);
-      setTotalEarned(roundToInteger(totalEarnedVal));
-
-      const spentToday = calculateCoinsSpentToday(transactions, timezone);
-      setCoinsSpentToday(roundToInteger(spentToday));
-
-      const calculatedBalance = transactions.reduce((acc, t) => acc + t.amount, 0);
-      setBalance(roundToInteger(calculatedBalance));
+      return {
+        coinsEarnedToday: atomCoinsEarnedToday,
+        totalEarned: atomTotalEarned,
+        coinsSpentToday: atomCoinsSpentToday,
+        balance: loggedInUserBalance,
+      };
     }
-  }, [
-    targetUser?.id,
-    currentUser?.id,
-    transactions, // Memoized: depends on allCoinsData and targetUser?.id
-    timezone,
-    loggedInUserBalance,
-    atomCoinsEarnedToday,
-    atomTotalEarned,
-    atomCoinsSpentToday
-  ]);
+    if (!targetUser?.id) {
+      return {
+        coinsEarnedToday: 0,
+        totalEarned: 0,
+        coinsSpentToday: 0,
+        balance: 0,
+      };
+    }
+    // If an admin is viewing another user, calculate their metrics manually
+    const earnedToday = calculateCoinsEarnedToday(transactions, timezone);
+    const totalEarnedVal = calculateTotalEarned(transactions);
+    const spentToday = calculateCoinsSpentToday(transactions, timezone);
+    return {
+      coinsEarnedToday: roundToInteger(earnedToday),
+      totalEarned: roundToInteger(totalEarnedVal),
+      coinsSpentToday: roundToInteger(spentToday),
+      balance: roundToInteger(transactions.reduce((acc, t) => acc + t.amount, 0)),
+    };
+  })();
 
   const add = async (amount: number, description: string, note?: string) => {
     if (!handlePermissionCheck(currentUser, 'coins', 'write', tCommon)) return <></>;
@@ -168,11 +161,11 @@ export function useCoins(options?: { selectedUser?: string }) {
     add,
     remove,
     updateNote,
-    balance,
+    balance: metrics.balance,
     transactions: transactions,
-    coinsEarnedToday,
-    totalEarned,
+    coinsEarnedToday: metrics.coinsEarnedToday,
+    totalEarned: metrics.totalEarned,
     totalSpent: calculateTotalSpent(coins.transactions),
-    coinsSpentToday
+    coinsSpentToday: metrics.coinsSpentToday
   }
 }

@@ -32,11 +32,14 @@ export default function HabitList({ isTasksView }: { isTasksView: boolean}) {
   const [sortOrder, setSortOrder] = useState<SortOrder>('asc');
 
   useEffect(() => {
-    if (isTasksView && sortBy === 'frequency') {
-      setSortBy('name');
-    } else if (!isTasksView && sortBy === 'dueDate') {
-      setSortBy('name');
+    const forceSortBy = (isTasksView: boolean, sortBy: SortableField) => {
+      if (isTasksView && sortBy === 'frequency') {
+        setSortBy('name');
+      } else if (!isTasksView && sortBy === 'dueDate') {
+        setSortBy('name');
+      }
     }
+    forceSortBy(isTasksView, sortBy)
   }, [isTasksView, sortBy]);
 
   const compareHabits = useMemo(() => {

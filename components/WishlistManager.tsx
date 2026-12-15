@@ -41,22 +41,22 @@ export default function WishlistManager() {
   const itemRefs = useRef<Record<string, HTMLDivElement | null>>({})
 
   useEffect(() => {
-    // Check URL for highlight parameter
-    const params = new URLSearchParams(window.location.search)
-    const highlightId = params.get('highlight')
-    if (highlightId) {
-      setHighlightedItemId(highlightId)
-      // Scroll the element into view after a short delay to ensure rendering
-      setTimeout(() => {
-        const element = itemRefs.current[highlightId]
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-        }
-      }, 100)
-      // Remove highlight after animation
-      setTimeout(() => setHighlightedItemId(null), 2000)
+    const applyHighlight = (highlightId: string | null) => {
+      if (highlightId) {
+        setHighlightedItemId(highlightId)
+        // Scroll the element into view after a short delay to ensure rendering
+        setTimeout(() => {
+          const element = itemRefs.current[highlightId]
+          if (element) {
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+          }
+        }, 100)
+        // Remove highlight after animation
+        setTimeout(() => setHighlightedItemId(null), 2000)
+      }
     }
-  }, [])
+    applyHighlight(new URLSearchParams(window.location.search).get('highlight'))
+  }, []);
 
 
   const handleRedeem = async (item: WishlistItemType) => {

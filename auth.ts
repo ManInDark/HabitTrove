@@ -2,7 +2,7 @@ import NextAuth from "next-auth"
 import Credentials from "next-auth/providers/credentials"
 import { getUser } from "./app/actions/data"
 import { signInSchema } from "./lib/zod"
-import { SafeUser, SessionUser } from "./lib/types"
+import { SessionUser } from "./lib/types"
  
 export const { handlers, signIn, signOut, auth } = NextAuth({
   trustHost: true,

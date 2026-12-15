@@ -53,16 +53,19 @@ export default function DrawingCanvas({ initialDrawing, onSave, onClear }: Drawi
   }, [])
 
   useEffect(() => {
-    if (initialDrawing) {
-      try {
-        const loadedData = JSON.parse(initialDrawing)
-        if (Array.isArray(loadedData)) {
-          setDrawingHistory(loadedData)
+    const loadInitialDrawing = () => {
+      if (initialDrawing) {
+        try {
+          const loadedData = JSON.parse(initialDrawing)
+          if (Array.isArray(loadedData)) {
+            setDrawingHistory(loadedData)
+          }
+        } catch (e) {
+          console.warn('Failed to load initial drawing data')
         }
-      } catch (e) {
-        console.warn('Failed to load initial drawing data')
       }
     }
+    loadInitialDrawing()
   }, [initialDrawing])
 
   useEffect(() => {

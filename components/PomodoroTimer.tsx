@@ -48,9 +48,9 @@ export default function PomodoroTimer() {
   const [state, setState] = useState<'started' | 'stopped' | 'paused'>(autoStart ? 'started' : 'stopped')
   const wakeLock = useRef<WakeLockSentinel | null>(null)
   const todayCompletions = getTodayCompletions(pomo, habitsData, settingsData);
-  const currentTimerRef = useRef<PomoConfig>(PomoConfigs.focus)
+  const [currentTimer, setCurrentTimer] = useState<PomoConfig>(PomoConfigs.focus);
   const [currentLabel, setCurrentLabel] = useState(() => {
-    const labels = currentTimerRef.current.getLabels();
+    const labels = currentTimer.getLabels();
     return labels[Math.floor(Math.random() * labels.length)];
   });
 
@@ -115,12 +115,9 @@ export default function PomodoroTimer() {
   useEffect(() => {
     const handleTimerEnd = async () => {
       setState("stopped");
-      const currentTimerType = currentTimerRef.current.type;
-      currentTimerRef.current =
-        currentTimerType === "focus" ? PomoConfigs.break : PomoConfigs.focus;
-      setTimeLeft(currentTimerRef.current.duration);
-      const newLabels = currentTimerRef.current.getLabels();
-      setCurrentLabel(newLabels[Math.floor(Math.random() * newLabels.length)]);
+      const currentTimerType = currentTimer.type;
+      setCurrentTimer(currentTimerType === "focus" ? PomoConfigs.break : PomoConfigs.focus);
+      setTimeLeft(currentTimer.duration);
 
       // update habits only after focus sessions
       if (selectedHabit && currentTimerType === "focus") {
@@ -150,7 +147,7 @@ export default function PomodoroTimer() {
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [state, timeLeft, PomoConfigs.break, PomoConfigs.focus, completeHabit, selectedHabit]);
+  }, [state, timeLeft, currentTimer, PomoConfigs.break, PomoConfigs.focus, completeHabit, selectedHabit]);
 
   const toggleTimer = () => {
     setState(prev => prev === 'started' ? 'paused' : 'started')
@@ -158,16 +155,12 @@ export default function PomodoroTimer() {
 
   const resetTimer = () => {
     setState("stopped")
-    setTimeLeft(currentTimerRef.current.duration)
+    setTimeLeft(currentTimer.duration)
   }
 
   const skipTimer = () => {
-    currentTimerRef.current = currentTimerRef.current.type === 'focus'
-      ? PomoConfigs.break
-      : PomoConfigs.focus
+    setCurrentTimer(currentTimer.type === 'focus' ? PomoConfigs.break : PomoConfigs.focus)
     resetTimer() // This will also reset timeLeft to the new timer's duration
-    const newLabels = currentTimerRef.current.getLabels();
-    setCurrentLabel(newLabels[Math.floor(Math.random() * newLabels.length)])
   }
 
   const formatTime = (seconds: number) => {
@@ -176,7 +169,7 @@ export default function PomodoroTimer() {
     return `${minutes}:${secs < 10 ? '0' : ''}${secs}`
   }
 
-  const progress = (timeLeft / currentTimerRef.current.duration) * 100
+  const progress = (timeLeft / currentTimer.duration) * 100
 
   if (!show) return <></>
 
@@ -229,11 +222,11 @@ export default function PomodoroTimer() {
                     <div className={cn(
                       'w-2 h-2 rounded-full flex-none',
                       // order matters here
-                      currentTimerRef.current.type === 'focus' && 'bg-green-500',
+                      currentTimer.type === 'focus' && 'bg-green-500',
                       state === 'started' && 'animate-pulse',
                       state === 'paused' && 'bg-yellow-500',
                       state === 'stopped' && 'bg-red-500',
-                      currentTimerRef.current.type === 'break' && 'bg-blue-500',
+                      currentTimer.type === 'break' && 'bg-blue-500',
                     )} />
                     <div className="font-bold text-foreground">
                       {selectedHabit.name}
@@ -242,7 +235,7 @@ export default function PomodoroTimer() {
                 </div>
               )}
               <span>
-                {currentTimerRef.current.type === 'focus' ? t('focusType') : t('breakType')}: {currentLabel}
+                {currentTimer.type === 'focus' ? t('focusType') : t('breakType')}: {currentLabel}
               </span>
               {selectedHabit && selectedHabit.targetCompletions && selectedHabit.targetCompletions > 1 && (
                 <div className="flex justify-center gap-1 mt-2">

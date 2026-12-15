@@ -49,13 +49,15 @@ export default function CoinsManager() {
 
   // Effect to set selected user from query param if admin
   useEffect(() => {
-    if (currentUser?.isAdmin && userIdFromQuery && userIdFromQuery !== selectedUser) {
-      // Check if the user ID from query exists in usersData
-      if (usersData.users.some(u => u.id === userIdFromQuery)) {
-        setSelectedUser(userIdFromQuery);
+    const syncSelectedUserFromQuery = () => {
+      if (currentUser?.isAdmin && userIdFromQuery && userIdFromQuery !== selectedUser) {
+        // Check if the user ID from query exists in usersData
+        if (usersData.users.some(u => u.id === userIdFromQuery)) {
+          setSelectedUser(userIdFromQuery);
+        }
       }
     }
-    // Only run when userIdFromQuery or currentUser changes, avoid re-running on selectedUser change within this effect
+    syncSelectedUserFromQuery()
   }, [userIdFromQuery, currentUser, usersData.users, selectedUser]);
 
   // Effect to scroll to highlighted transaction

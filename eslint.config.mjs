@@ -1,14 +1,5 @@
-import { dirname } from "path";
-import { fileURLToPath } from "url";
-import { FlatCompat } from "@eslint/eslintrc";
 import unusedImports from "eslint-plugin-unused-imports";
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-});
+import eslintConfigNext from "eslint-config-next";
 
 const customEslintRules = {
   plugins: {
@@ -17,13 +8,10 @@ const customEslintRules = {
   rules: {
     "unused-imports/no-unused-imports": "warn",
     "@typescript-eslint/no-unused-vars": "off",
-    "react/no-unescaped-entities": 0
+    "react/no-unescaped-entities": 0,
   },
-}
+};
 
-const eslintConfig = [
-  ...compat.extends("next/core-web-vitals", "next/typescript"),
-  customEslintRules,
-];
+const eslintConfig = [...eslintConfigNext, customEslintRules];
 
 export default eslintConfig;
