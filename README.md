@@ -9,6 +9,7 @@ I generally try to keep the `main` branch up to date with upstream features, mer
 In this version I've taken steps to ensure a smoother experience and decreased the chance of the program bricking itself. This doesn't mean that it's completely stable, but I've fixed the most glaring bugs I encountered.
 
 Differences (as of writing) are:
+- added server side authorization validation
 - resolved linting problems so you can actually commit things
 - added missing dependency
 - refactored adding habit modal to cause less errors
