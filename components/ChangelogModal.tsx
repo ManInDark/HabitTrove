@@ -14,13 +14,7 @@ export default function ChangelogModal({ isOpen, onClose }: ChangelogModalProps)
   const [changelog, setChangelog] = useState<string>('')
 
   useEffect(() => {
-    if (isOpen) {
-      const loadChangelog = async () => {
-        const content = await getChangelog()
-        setChangelog(content)
-      }
-      loadChangelog()
-    }
+    getChangelog().then(setChangelog)
   }, [isOpen])
 
   return (
