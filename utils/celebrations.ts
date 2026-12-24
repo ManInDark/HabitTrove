@@ -1,23 +1,17 @@
 import confetti from 'canvas-confetti'
-import JSConfetti from 'js-confetti'
-
-let jsConfetti: JSConfetti | null = null
-
-if (typeof window !== 'undefined') {
-  jsConfetti = new JSConfetti()
-}
 
 export const celebrations = {
   emojiParty: () => {
-    if (jsConfetti) {
-      // 20% chance to use only coin emoji
-      const useCoinsOnly = Math.random() < 0.2
-      jsConfetti.addConfetti({
-        emojis: useCoinsOnly ? ['💰', '🪙'] : ['🎉', '✨', '🦄', '🌈', '⚡️', '🌸', '💫', '🌟'],
-        emojiSize: 50,
-        confettiNumber: useCoinsOnly ? 50 : 30, // More coins when it's coin-only
-      })
-    }
+    // 20% chance to use only coin emoji
+    const useCoinsOnly = Math.random() < 0.2
+    const emojis = useCoinsOnly ? ['💰', '🪙'] : ['🎉', '✨', '🦄', '🌈', '⚡️', '🌸', '💫', '🌟']
+    confetti({
+      particleCount: useCoinsOnly ? 50 : 30, // More coins when it's coin-only
+      spread: 90,
+      origin: { y: 0.6 },
+      shapes: emojis.map(text => confetti.shapeFromText({ text, scalar: 2 })),
+      scalar: 1.2,
+    })
   },
   basic: () => {
     confetti({

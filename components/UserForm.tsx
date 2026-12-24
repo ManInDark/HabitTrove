@@ -17,7 +17,6 @@ import { currentUserAtom, serverSettingsAtom, usersAtom } from '@/lib/atoms';
 import { Permission } from '@/lib/types';
 import { passwordSchema, usernameSchema } from '@/lib/zod';
 import { useAtom, useAtomValue } from 'jotai';
-import _ from 'lodash';
 import { User as UserIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
@@ -153,7 +152,7 @@ export default function UserForm({ userId, onCancel, onSuccess }: UserFormProps)
 
       if (isEditing) {
         // Update existing user
-        if (username !== user.username || avatarPath !== user.avatarPath || !_.isEqual(permissions, user.permissions) || isAdmin !== user.isAdmin) {
+        if (username !== user.username || avatarPath !== user.avatarPath || JSON.stringify(permissions) !== JSON.stringify(user.permissions) || isAdmin !== user.isAdmin) {
           await updateUser(user.id, { username, avatarPath, permissions, isAdmin });
         }
 

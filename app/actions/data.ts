@@ -30,7 +30,6 @@ import { d2t, generateCryptoHash, getNow, prepareDataForHashing, hasPermission }
 import { signInSchema } from '@/lib/zod';
 import { randomUUID } from "crypto";
 import fs from 'fs/promises';
-import _ from 'lodash';
 import path from 'path';
 
 
@@ -222,7 +221,7 @@ export async function saveHabitsData(data: HabitsData): Promise<void> {
 
   const user = await getCurrentUser()
   // Create clone of input data
-  const newData = _.cloneDeep(data)
+  const newData = structuredClone(data)
 
   // Map habits with user IDs
   newData.habits = newData.habits.map(habit => ({
@@ -262,7 +261,7 @@ export async function saveCoinsData(data: CoinsData): Promise<void> {
   const user = await getCurrentUser()
 
   // Create clones of the data
-  const newData = _.cloneDeep(data)
+  const newData = structuredClone(data)
   newData.transactions = newData.transactions.map(transaction => ({
     ...transaction,
     userId: transaction.userId || user?.id
