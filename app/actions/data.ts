@@ -496,11 +496,37 @@ export async function createUser(formData: FormData): Promise<PublicUser> {
 }
 
 export async function updateUser(userId: string, updates: Partial<Omit<User, 'id' | 'password'>>): Promise<PublicUser> {
+  const currentUser = await getCurrentUser()
+
+  if (!currentUser) {
+    throw new PermissionError('User not authenticated')
+  }
+
+  // Users can only update their own account unless they are an admin.
+  if (!currentUser.isAdmin && currentUser.id !== userId) {
+    throw new PermissionError('User does not have permission to update this user')
+  }
+
   const data = await loadUsersData()
   const userIndex = data.users.findIndex(user => user.id === userId)
 
   if (userIndex === -1) {
     throw new Error('User not found')
+  }
+
+  const existingUser = data.users[userIndex]
+
+  // Non-admins cannot change privileged fields on their own account.
+  if (!currentUser.isAdmin) {
+    if (updates.isAdmin !== undefined && updates.isAdmin !== existingUser.isAdmin) {
+      throw new PermissionError('User does not have permission to change admin status')
+    }
+    if (
+      updates.permissions !== undefined &&
+      JSON.stringify(updates.permissions) !== JSON.stringify(existingUser.permissions)
+    ) {
+      throw new PermissionError('User does not have permission to change permissions')
+    }
   }
 
   // If username is being updated, check for duplicates
@@ -513,9 +539,12 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
     }
   }
 
-  const updatedUser = {
-    ...data.users[userIndex],
-    ...updates
+  const updatedUser: User = {
+    ...existingUser,
+    ...(updates.username !== undefined && { username: updates.username }),
+    ...(updates.avatarPath !== undefined && { avatarPath: updates.avatarPath }),
+    ...(currentUser.isAdmin && updates.permissions !== undefined && { permissions: updates.permissions }),
+    ...(currentUser.isAdmin && updates.isAdmin !== undefined && { isAdmin: updates.isAdmin }),
   }
 
   const newData: UserData = {
@@ -531,6 +560,17 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
 }
 
 export async function updateUserPassword(userId: string, newPassword?: string): Promise<void> {
+  const currentUser = await getCurrentUser()
+
+  if (!currentUser) {
+    throw new PermissionError('User not authenticated')
+  }
+
+  // Users can only change their own password unless they are an admin.
+  if (!currentUser.isAdmin && currentUser.id !== userId) {
+    throw new PermissionError('User does not have permission to update this user\'s password')
+  }
+
   const data = await loadUsersData()
   const userIndex = data.users.findIndex(user => user.id === userId)
 
