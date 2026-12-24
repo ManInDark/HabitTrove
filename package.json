@@ -17,7 +17,6 @@
   "dependencies": {
     "@emoji-mart/data": "^1.2.1",
     "@emoji-mart/react": "^1.1.1",
-    "@next/font": "^14.2.15",
     "@radix-ui/react-alert-dialog": "^1.1.14",
     "@radix-ui/react-avatar": "^1.1.2",
     "@radix-ui/react-context-menu": "^2.2.4",
@@ -40,10 +39,8 @@
     "chrono-node": "^2.7.7",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "date-fns": "^3.6.0",
     "jotai": "^2.8.0",
     "js-confetti": "^0.12.0",
-    "linkify": "^0.2.1",
     "linkify-react": "^4.2.0",
     "lodash": "^4.17.21",
     "lucide-react": "^0.469.0",
@@ -54,7 +51,6 @@
     "next-themes": "^0.4.4",
     "node-cron": "^3.0.3",
     "react": "^19.0.0",
-    "react-confetti": "^6.2.2",
     "react-day-picker": "^8.10.1",
     "react-dom": "^19.0.0",
     "react-markdown": "^9.0.1",
@@ -66,7 +62,6 @@
     "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
     "@tailwindcss/typography": "^0.5.15",
     "@types/archiver": "^6.0.3",
     "@types/bun": "^1.1.14",
