@@ -1,6 +1,7 @@
 'use client'
 
-import { coinsAtom, currentUserIdAtom, habitsAtom, wishlistAtom } from '@/lib/atoms'
+import { useCurrentUserId } from '@/hooks/useCurrentUser'
+import { coinsAtom, habitsAtom, wishlistAtom } from '@/lib/atoms'
 import { useAtom } from 'jotai'
 import { useTranslations } from 'next-intl'
 import CoinBalance from './CoinBalance'
@@ -10,7 +11,7 @@ import HabitStreak from './HabitStreak'
 export default function Dashboard() {
   const t = useTranslations('Dashboard');
   const [{ habits }] = useAtom(habitsAtom);
-  const [loggedInUserId] = useAtom(currentUserIdAtom);
+  const loggedInUserId = useCurrentUserId();
   const [{ transactions }] = useAtom(coinsAtom);
   const [{ items }] = useAtom(wishlistAtom);
 

@@ -212,6 +212,7 @@ export interface JotaiHydrateInitialValues {
   habits: HabitsData;
   wishlist: WishlistData;
   users: PublicUserData;
+  currentUser: PublicUser | undefined;
   serverSettings: ServerSettings;
 }
 

@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useCoins } from '@/hooks/useCoins'
-import { currentUserAtom, settingsAtom, usersAtom } from '@/lib/atoms'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { settingsAtom, usersAtom } from '@/lib/atoms'
 import { MAX_COIN_LIMIT } from '@/lib/constants'
 import { TransactionType } from '@/lib/types'
 import { calculateTransactionsToday, d2s, t2d } from '@/lib/utils'
@@ -21,7 +22,7 @@ import { TransactionNoteEditor } from './TransactionNoteEditor'
 
 export default function CoinsManager() {
   const t = useTranslations('CoinsManager')
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const [selectedUser, setSelectedUser] = useState<string>()
   const {
     add,

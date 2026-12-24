@@ -1,6 +1,7 @@
 import { removeCoins, saveWishlistItems } from '@/app/actions/data'
 import { toast } from '@/hooks/use-toast'
-import { coinsAtom, currentUserAtom, wishlistAtom } from '@/lib/atoms'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { coinsAtom, wishlistAtom } from '@/lib/atoms'
 import { WishlistItemType } from '@/lib/types'
 import { handlePermissionCheck } from '@/lib/utils'
 import { celebrations } from '@/utils/celebrations'
@@ -11,7 +12,7 @@ import { useCoins } from './useCoins'
 export function useWishlist() {
   const t = useTranslations('useWishlist');
   const tCommon = useTranslations('Common');
-  const [user] = useAtom(currentUserAtom)
+  const user = useCurrentUser()
   const [wishlist, setWishlist] = useAtom(wishlistAtom)
   const [coins, setCoins] = useAtom(coinsAtom)
   const { balance } = useCoins()

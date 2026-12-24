@@ -1,7 +1,8 @@
 import { addCoins, removeCoins, saveHabitsData } from '@/app/actions/data'
 import { ToastAction } from '@/components/ui/toast'
 import { toast } from '@/hooks/use-toast'
-import { coinsAtom, currentUserAtom, habitsAtom, settingsAtom } from '@/lib/atoms'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { coinsAtom, habitsAtom, settingsAtom } from '@/lib/atoms'
 import { Freq, Habit } from '@/lib/types'
 import {
   d2s,
@@ -24,7 +25,7 @@ import { useTranslations } from 'next-intl'
 export function useHabits() {
   const t = useTranslations('useHabits');
   const tCommon = useTranslations('Common');
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const [habitsData, setHabitsData] = useAtom(habitsAtom)
   const [coins, setCoins] = useAtom(coinsAtom)
   const [settings] = useAtom(settingsAtom)

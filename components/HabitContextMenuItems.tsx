@@ -1,7 +1,8 @@
 import { Habit } from '@/lib/types';
 import { useHabits } from '@/hooks/useHabits';
 import { useAtom } from 'jotai';
-import { pomodoroAtom, settingsAtom, currentUserAtom } from '@/lib/atoms';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { pomodoroAtom, settingsAtom } from '@/lib/atoms';
 import { d2t, getNow, isHabitDueToday, hasPermission } from '@/lib/utils';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { ContextMenuItem, ContextMenuSeparator } from '@/components/ui/context-menu';
@@ -27,7 +28,7 @@ export function HabitContextMenuItems({
   const { saveHabit, archiveHabit, unarchiveHabit } = useHabits();
   const [settings] = useAtom(settingsAtom);
   const [, setPomo] = useAtom(pomodoroAtom);
-  const [currentUser] = useAtom(currentUserAtom);
+  const currentUser = useCurrentUser();
 
   const canWrite = hasPermission(currentUser, 'habit', 'write'); // For UI disabling if not handled by useHabits' actions
   const canInteract = hasPermission(currentUser, 'habit', 'interact');

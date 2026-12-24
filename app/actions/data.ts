@@ -432,6 +432,12 @@ export async function loadUsersPublicData(): Promise<PublicUserData> {
   return sanitizeUserData(data)
 }
 
+export async function loadCurrentUserPublicData(): Promise<PublicUser | undefined> {
+  const user = await getCurrentUser()
+  if (!user) return undefined
+  return sanitizeUserData({ users: [user] }).users[0]
+}
+
 export async function saveUsersData(data: UserData): Promise<void> {
   return saveData('auth', data)
 }

@@ -13,7 +13,8 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { toast } from '@/hooks/use-toast';
-import { currentUserAtom, serverSettingsAtom, usersAtom } from '@/lib/atoms';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { serverSettingsAtom, usersAtom } from '@/lib/atoms';
 import { Permission } from '@/lib/types';
 import { passwordSchema, usernameSchema } from '@/lib/zod';
 import { useAtom, useAtomValue } from 'jotai';
@@ -39,7 +40,7 @@ export default function UserForm({ userId, onCancel, onSuccess }: UserFormProps)
   const [users, setUsersData] = useAtom(usersAtom);
   const serverSettings = useAtomValue(serverSettingsAtom)
   const user = userId ? users.users.find(u => u.id === userId) : undefined;
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const getDefaultPermissions = (): Permission[] => [{
     habit: {
       write: true,

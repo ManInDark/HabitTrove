@@ -9,7 +9,7 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getMessages } from 'next-intl/server'
 import { DM_Sans } from 'next/font/google'
 import { Suspense } from 'react'
-import { loadCoinsData, loadHabitsData, loadServerSettings, loadSettings, loadUsersPublicData, loadWishlistData } from './actions/data'
+import { loadCoinsData, loadCurrentUserPublicData, loadHabitsData, loadServerSettings, loadSettings, loadUsersPublicData, loadWishlistData } from './actions/data'
 import './globals.css'
 
 // Clean and contemporary
@@ -35,12 +35,13 @@ export default async function RootLayout({
   // side is the easiest way to get started
   const messages = await getMessages();
 
-  const [initialSettings, initialHabits, initialCoins, initialWishlist, initialUsers, initialServerSettings] = await Promise.all([
+  const [initialSettings, initialHabits, initialCoins, initialWishlist, initialUsers, initialCurrentUser, initialServerSettings] = await Promise.all([
     loadSettings(),
     loadHabitsData(),
     loadCoinsData(),
     loadWishlistData(),
     loadUsersPublicData(),
+    loadCurrentUserPublicData(),
     loadServerSettings(),
   ])
 
@@ -57,6 +58,7 @@ export default async function RootLayout({
                 coins: initialCoins,
                 wishlist: initialWishlist,
                 users: initialUsers,
+                currentUser: initialCurrentUser,
                 serverSettings: initialServerSettings,
               }}
             >

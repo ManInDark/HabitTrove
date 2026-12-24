@@ -7,7 +7,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { currentUserAtom, usersAtom } from '@/lib/atoms'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { usersAtom } from '@/lib/atoms'
 import { User, WishlistItemType } from '@/lib/types'
 import { hasPermission } from '@/lib/utils'
 import { useAtom } from 'jotai'
@@ -60,7 +61,7 @@ export default function WishlistItem({
   isRecentlyRedeemed
 }: WishlistItemProps) {
   const t = useTranslations('WishlistItem')
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const canWrite = hasPermission(currentUser, 'wishlist', 'write')
   const canInteract = hasPermission(currentUser, 'wishlist', 'interact')
   const [usersData] = useAtom(usersAtom)

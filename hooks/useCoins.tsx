@@ -1,11 +1,10 @@
 import { addCoins, removeCoins, saveCoinsData } from '@/app/actions/data';
 import { toast } from '@/hooks/use-toast';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
 import {
   coinsAtom,
   coinsEarnedTodayAtom,
   coinsSpentTodayAtom,
-  currentUserAtom,
-  currentUserIdAtom,
   settingsAtom,
   totalEarnedAtom,
   usersAtom
@@ -23,9 +22,9 @@ export function useCoins(options?: { selectedUser?: string }) {
   const [coins, setCoins] = useAtom(coinsAtom)
   const [settings] = useAtom(settingsAtom)
   const [{users}] = useAtom(usersAtom)
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const [coinsData] = useAtom(coinsAtom) // All coin transactions
-  const [loggedInUserId] = useAtom(currentUserIdAtom);
+  const loggedInUserId = currentUser?.id;
   const loggedInUserBalance = loggedInUserId ? coins.transactions.filter(transaction => transaction.userId === loggedInUserId).reduce((sum, transaction) => sum + transaction.amount, 0) : 0;
   const [atomCoinsEarnedToday] = useAtom(coinsEarnedTodayAtom);
   const [atomTotalEarned] = useAtom(totalEarnedAtom)

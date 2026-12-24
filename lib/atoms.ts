@@ -22,8 +22,8 @@ import {
   getDefaultWishlistData,
   Habit,
   PomodoroAtom,
-  User,
-  UserId
+  PublicUser,
+  User
 } from "./types";
 
 export const browserSettingsAtom = atomWithStorage('browserSettings', {
@@ -33,7 +33,7 @@ export const browserSettingsAtom = atomWithStorage('browserSettings', {
 } as BrowserSettings)
 
 export const usersAtom = atom(getDefaultPublicUsersData())
-export const currentUserIdAtom = atom<UserId | undefined>(undefined);
+export const currentUserAtom = atom<PublicUser | undefined>(undefined)
 export const settingsAtom = atom(getDefaultSettings());
 export const habitsAtom = atom(getDefaultHabitsData());
 export const coinsAtom = atom(getDefaultCoinsData());
@@ -71,12 +71,6 @@ export const coinsSpentTodayAtom = atom((get) => {
   const value = calculateCoinsSpentToday(coins.transactions, settings.system.timezone);
   return roundToInteger(value);
 });
-
-export const currentUserAtom = atom((get) => {
-  const currentUserId = get(currentUserIdAtom);
-  const users = get(usersAtom);
-  return users.users.find(user => user.id === currentUserId);
-})
 
 function removeHasPassword(users: Omit<User, 'password'>[]): Omit<User, 'password'>[] {
   return users.map(user => { delete user.hasPassword; return user });

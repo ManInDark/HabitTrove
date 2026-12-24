@@ -5,7 +5,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { useHabits } from '@/hooks/useHabits'
-import { currentUserAtom, settingsAtom, usersAtom } from '@/lib/atoms'
+import { useCurrentUser } from '@/hooks/useCurrentUser'
+import { settingsAtom, usersAtom } from '@/lib/atoms'
 import { Habit, User } from '@/lib/types'
 import { convertMachineReadableFrequencyToHumanReadable, getCompletionsForToday, hasPermission, isHabitDueToday, isTaskOverdue } from '@/lib/utils'
 import { useAtom } from 'jotai'
@@ -54,7 +55,7 @@ export default function HabitItem({ habit, onEdit, onDelete }: HabitItemProps) {
   const t = useTranslations('HabitItem');
   const [usersData] = useAtom(usersAtom)
   const pathname = usePathname();
-  const [currentUser] = useAtom(currentUserAtom)
+  const currentUser = useCurrentUser()
   const canWrite = hasPermission(currentUser, 'habit', 'write')
   const canInteract = hasPermission(currentUser, 'habit', 'interact')
 

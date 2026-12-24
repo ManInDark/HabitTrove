@@ -2,7 +2,8 @@
 
 import { signIn } from '@/app/actions/user';
 import { toast } from '@/hooks/use-toast';
-import { currentUserAtom, usersAtom } from '@/lib/atoms';
+import { useCurrentUser } from '@/hooks/useCurrentUser';
+import { usersAtom } from '@/lib/atoms';
 import { SafeUser } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { Description } from '@radix-ui/react-dialog';
@@ -130,7 +131,7 @@ export default function UserSelectModal({ onClose }: { onClose: () => void }) {
   const [error, setError] = useState('');
   const [usersData] = useAtom(usersAtom);
   const users = usersData.users;
-  const [currentUser] = useAtom(currentUserAtom);
+  const currentUser = useCurrentUser();
 
 
   const handleUserSelect = (userId: string) => {
