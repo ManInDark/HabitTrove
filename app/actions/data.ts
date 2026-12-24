@@ -438,8 +438,23 @@ export async function loadCurrentUserPublicData(): Promise<PublicUser | undefine
   return sanitizeUserData({ users: [user] }).users[0]
 }
 
-export async function saveUsersData(data: UserData): Promise<void> {
+async function persistUsersData(data: UserData): Promise<void> {
   return saveData('auth', data)
+}
+
+export async function saveUsersData(data: UserData): Promise<void> {
+  const currentUser = await getCurrentUser()
+
+  if (!currentUser) {
+    throw new PermissionError('User not authenticated')
+  }
+
+  // Only admins can replace the full user database.
+  if (!currentUser.isAdmin) {
+    throw new PermissionError('User does not have permission to modify user data')
+  }
+
+  return persistUsersData(data)
 }
 
 export async function getUser(username: string, plainTextPassword?: string): Promise<User | null> {
@@ -491,7 +506,7 @@ export async function createUser(formData: FormData): Promise<PublicUser> {
     users: [...data.users, newUser]
   };
 
-  await saveUsersData(newData);
+  await persistUsersData(newData);
   return sanitizeUserData({ users: [newUser] }).users[0]
 }
 
@@ -555,7 +570,7 @@ export async function updateUser(userId: string, updates: Partial<Omit<User, 'id
     ]
   }
 
-  await saveUsersData(newData)
+  await persistUsersData(newData)
   return sanitizeUserData({ users: [updatedUser] }).users[0]
 }
 
@@ -593,7 +608,7 @@ export async function updateUserPassword(userId: string, newPassword?: string): 
     ]
   }
 
-  await saveUsersData(newData)
+  await persistUsersData(newData)
 }
 
 export async function deleteUser(userId: string): Promise<void> {
@@ -670,7 +685,7 @@ export async function deleteUser(userId: string): Promise<void> {
     ...authData.users.slice(userIndex + 1)
   ]
 
-  await saveUsersData(authData)
+  await persistUsersData(authData)
 }
 
 export async function updateLastNotificationReadTimestamp(userId: string, timestamp: string): Promise<void> {
@@ -694,7 +709,7 @@ export async function updateLastNotificationReadTimestamp(userId: string, timest
     ]
   }
 
-  await saveUsersData(newData)
+  await persistUsersData(newData)
 }
 
 
